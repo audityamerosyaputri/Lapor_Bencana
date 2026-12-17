@@ -7,6 +7,8 @@ import 'dart:html' as html;
 import 'package:flutter/material.dart';
 
 import 'api_config.dart';
+import 'reporter_bell.dart';
+import 'report_detail_page.dart' as inboxDetail;
 import 'auth_state.dart';
 import 'home_page.dart' show HomeFooterScrollView;
 import 'local_profile_state.dart';
@@ -37,7 +39,7 @@ class _ProfilePageState extends State<ProfilePage> {
   late final TextEditingController _addressController;
   Map<String, dynamic>? _apiProfile;
   bool _isSavingProfile = false;
-  bool _notificationsEnabled = true;
+
   bool _editSelected = true;
   String _selectedLanguage = 'Bahasa Indonesia';
 
@@ -539,34 +541,14 @@ class _ProfilePageState extends State<ProfilePage> {
         ),
       );
 
-  Future<void> _showNotificationDialog() async {
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: const Text('Notifikasi'),
-          content: SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Aktifkan notifikasi'),
-            value: _notificationsEnabled,
-            onChanged: (value) {
-              setState(() => _notificationsEnabled = value);
-              setDialogState(() {});
-            },
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Tutup'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Future<void> _showNotificationDialog() => openReporterInbox(
+    context,
+    ReporterBell(
+      base: ApiConfig.baseUrl,
+      token: () async => AuthState.instance.token,
+      detail: (id) async => inboxDetail.ReportDetailPage(reportId: id),
+    ),
+  );
 
   void _showLanguageDialog() => showDialog<void>(
     context: context,

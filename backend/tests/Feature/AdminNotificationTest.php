@@ -102,7 +102,12 @@ class AdminNotificationTest extends TestCase
             $this->assertArrayNotHasKey('password', $notification->data);
             $this->assertArrayNotHasKey('token', $notification->data);
         }
-        $this->assertDatabaseCount('notifications', 2);
+        $this->assertDatabaseCount('notifications', 3);
+        $this->assertSame(2, \Illuminate\Support\Facades\DB::table('notifications')->where('type', AdminSystemNotification::class)->count());
+        $this->assertDatabaseHas('notifications', [
+            'notifiable_id' => \App\Models\Report::findOrFail($reportId)->user_id,
+            'type' => \App\Notifications\ReporterUpdate::class,
+        ]);
     }
 
     public function test_failed_report_does_not_create_admin_notification(): void
