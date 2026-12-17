@@ -173,6 +173,7 @@ class ReportController extends Controller
             return response()->json(['success' => false, 'message' => 'Laporan gagal disimpan.'], 500);
         }
 
+        \App\Notifications\ReporterUpdate::deliver($report);
         // The transaction above has committed before any Admin notification is stored.
         $adminNotifications->sendToAdmins(new AdminSystemNotification(
             eventType: 'new_report',
@@ -470,6 +471,7 @@ class ReportController extends Controller
             return [$lockedReport->fresh(), $history->load('changedBy:id,name') , $previousStatus];
         });
 
+        \App\Notifications\ReporterUpdate::deliver($change[0]);
         return response()->json([
             'success' => true,
             'message' => 'Status laporan berhasil diperbarui.',

@@ -37,6 +37,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/profile/password', [AuthController::class, 'updatePassword']);
     Route::get('/admin/ping', fn () => response()->json(['success' => true]))->middleware('role:admin_petugas');
     Route::middleware('role:masyarakat')->group(function () {
+        Route::prefix('notifications')->controller(\App\Http\Controllers\ReporterInboxController::class)->group(function () {
+            Route::get('/', 'index');
+            Route::get('/unread-count', 'unread');
+            Route::patch('/read-all', 'readAll');
+            Route::patch('/{id}/read', 'read')->whereUuid('id');
+        });
         Route::post('/reports/sos', [ReportController::class, 'storeSos']);
         Route::post('/reports', [ReportController::class, 'store']);
         Route::get('/reports', [ReportController::class, 'index']);

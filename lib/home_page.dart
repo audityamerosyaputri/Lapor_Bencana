@@ -1,3 +1,6 @@
+import 'reporter_bell.dart';
+import 'api_config.dart' as inboxConfig;
+import 'report_detail_page.dart' as inboxDetail;
 import 'package:flutter/material.dart';
 
 import 'widgets/app_asset_icon.dart';
@@ -309,14 +312,10 @@ class _HomePageState extends State<HomePage> {
                   onPressed: () => Navigator.of(context).pushNamed('/profile'),
                 ),
                 const SizedBox(width: 26),
-                IconButton(
-                  onPressed: () =>
-                      _message(context, 'Belum ada notifikasi baru.'),
-                  icon: const Icon(
-                    Icons.notifications_none_outlined,
-                    color: _homeBlue,
-                    size: 29,
-                  ),
+                ReporterBell(
+                  base: inboxConfig.ApiConfig.baseUrl,
+                  token: () async => AuthState.instance.token,
+                  detail: (id) async => inboxDetail.ReportDetailPage(reportId: id),
                 ),
                 const SizedBox(width: 8),
                 _userMenu(compact: false),
@@ -336,10 +335,10 @@ class _HomePageState extends State<HomePage> {
                     PopupMenuItem(value: 'Profil', child: Text('Profil')),
                   ],
                 ),
-                IconButton(
-                  onPressed: () =>
-                      _message(context, 'Belum ada notifikasi baru.'),
-                  icon: const Icon(Icons.notifications_none, color: _homeBlue),
+                ReporterBell(
+                  base: inboxConfig.ApiConfig.baseUrl,
+                  token: () async => AuthState.instance.token,
+                  detail: (id) async => inboxDetail.ReportDetailPage(reportId: id),
                 ),
                 _userMenu(compact: roomForUserName < 36),
               ],
